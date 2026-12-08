@@ -1,0 +1,418 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Silly Seal Saloon Menu</title>
+    <style>
+        :root {
+            --bg: #666679;
+            --card-bg: #fbfbfc;
+            --accent: #3b82f6;
+            --accent-active: #1d4ed8;
+            --text: #1151d2;
+            --text-dim: #d1d5db;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+        }
+
+        /* VIEW TOGGLE UTILITY */
+        .hidden {
+            display: none !important;
+        }
+
+        h1 { font-size: 1.5rem; margin-bottom: 8px; color: #ffffff; }
+        p.subtitle { color: var(--text-dim); margin-bottom: 24px; font-size: 0.9rem; }
+
+        /* 2-COLUMN LAYOUT */
+        .columns-wrapper {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .column-title {
+            font-size: 1.1rem;
+            color: #ffffff;
+            margin: 0 0 4px 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 8px;
+        }
+
+        .btn {
+            background-color: var(--card-bg);
+            border: 2px solid transparent;
+            color: var(--text);
+            padding: 14px 8px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        /* PRESSED STATE */
+        .btn.active {
+            background-color: var(--accent);
+            color: #ffffff;
+            border-color: #93c5fd;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 0 8px rgba(59, 130, 246, 0.6);
+            transform: translateY(1px);
+        }
+
+        /* CONFIRM BUTTON STYLING */
+        .btn-confirm {
+            background-color: #10b981;
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: none;
+        }
+
+        .btn-confirm:hover:not(:disabled) {
+            background-color: #059669;
+        }
+
+        .btn-confirm:disabled {
+            background-color: #4b5563;
+            color: #9ca3af;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+            opacity: 0.7;
+        }
+
+        /* PROGRESS SCREEN DISPLAY */
+        .progress-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            margin-top: 40px;
+        }
+
+        .progress-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .progress-card h2 {
+            margin: 0 0 8px 0;
+            font-size: 1.4rem;
+            color: #0f172a;
+        }
+
+        .progress-card p {
+            margin: 0 0 24px 0;
+            font-size: 0.95rem;
+            color: #475569;
+        }
+
+        /* PROGRESS BAR */
+        .progress-bar-bg {
+            width: 100%;
+            height: 16px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .btn-reset {
+            background-color: #3b82f6;
+            color: #ffffff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-reset:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* FLYING SEAL ANIMATION */
+        .seal-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            user-select: none;
+            animation: flySeal 2.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes flySeal {
+            0% {
+                transform: translate(0, 0) rotate(0deg) scale(0.6);
+                opacity: 1;
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.4);
+                opacity: 0;
+            }
+        }
+
+        /* MOBILE RESPONSIVENESS */
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .columns-wrapper { grid-template-columns: 1fr; gap: 16px; }
+            .btn { padding: 16px; font-size: 1rem; }
+            .btn-confirm { padding: 18px; font-size: 1.15rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- 1. ORDER MENU VIEW -->
+        <div id="menu-view">
+            <h1>Silly Seal Saloon Menu</h1>
+            <p class="subtitle">Select one drink and one sugar level, then hit Confirm.</p>
+
+            <div class="columns-wrapper">
+                <!-- Column 1: Drink Type -->
+                <div class="column">
+                    <h3 class="column-title">Drink Type</h3>
+                    <button class="btn drink-btn" onclick="selectDrink(this, 'silly_seal')">Silly Seal Special</button>
+                    <button class="btn drink-btn" onclick="selectDrink(this, 'polar_prince')">Polar Prince</button>
+                    <button class="btn drink-btn" onclick="selectDrink(this, 'december_delight')">December Delight</button>
+                </div>
+
+                <!-- Column 2: Sugar Level -->
+                <div class="column">
+                    <h3 class="column-title">Sugar Level</h3>
+                    <button class="btn sugar-btn" onclick="selectSugar(this, '0')">0% Sugar</button>
+                    <button class="btn sugar-btn" onclick="selectSugar(this, '50')">50% Sugar</button>
+                    <button class="btn sugar-btn" onclick="selectSugar(this, '100')">100% Sugar</button>
+                </div>
+            </div>
+
+            <!-- Confirm Button -->
+            <button id="confirm-btn" class="btn btn-confirm" onclick="confirmOrder()" disabled>
+                Select Drink & Sugar Level
+            </button>
+        </div>
+
+        <!-- 2. FULL-SCREEN PROGRESS VIEW (HIDDEN BY DEFAULT) -->
+        <div id="progress-view" class="hidden">
+            <div class="progress-card">
+                <div id="progress-icon" class="progress-icon">⏳</div>
+                <h2 id="progress-title">Preparing Your Drink...</h2>
+                <p id="progress-desc">Pouring your beverage on the Raspberry Pi.</p>
+
+                <!-- Animated Progress Bar -->
+                <div class="progress-bar-bg">
+                    <div id="progress-fill" class="progress-bar-fill"></div>
+                </div>
+
+                <button id="reset-btn" class="btn-reset hidden" onclick="showMenuView()">Order Another Drink</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let selectedDrink = null;
+        let selectedSugar = null;
+        let progressInterval = null;
+
+        function selectDrink(buttonEl, drinkKey) {
+            document.querySelectorAll('.drink-btn').forEach(btn => btn.classList.remove('active'));
+            buttonEl.classList.add('active');
+            selectedDrink = drinkKey;
+            updateConfirmButton();
+        }
+
+        function selectSugar(buttonEl, sugarLevel) {
+            document.querySelectorAll('.sugar-btn').forEach(btn => btn.classList.remove('active'));
+            buttonEl.classList.add('active');
+            selectedSugar = sugarLevel;
+            updateConfirmButton();
+        }
+
+        function updateConfirmButton() {
+            const confirmBtn = document.getElementById('confirm-btn');
+            if (selectedDrink && selectedSugar) {
+                confirmBtn.removeAttribute('disabled');
+                confirmBtn.innerText = 'Confirm Order';
+            } else {
+                confirmBtn.setAttribute('disabled', 'true');
+                confirmBtn.innerText = 'Select Drink & Sugar Level';
+            }
+        }
+
+        async function confirmOrder() {
+            if (!selectedDrink || !selectedSugar) return;
+
+            // Hide ordering menu, show full progress screen
+            document.getElementById('menu-view').classList.add('hidden');
+            document.getElementById('progress-view').classList.remove('hidden');
+            document.getElementById('reset-btn').classList.add('hidden');
+
+            // Reset progress bar visuals
+            startProgressBarAnimation();
+
+            try {
+                const response = await fetch('/api/execute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ drink: selectedDrink, sugar: selectedSugar })
+                });
+
+                const data = await response.json();
+                completeProgressBar(data);
+
+            } catch (err) {
+                clearInterval(progressInterval);
+                document.getElementById('progress-icon').innerText = '❌';
+                document.getElementById('progress-title').innerText = 'Connection Error';
+                document.getElementById('progress-desc').innerText = err.message;
+                document.getElementById('reset-btn').classList.remove('hidden');
+            }
+        }
+
+        function startProgressBarAnimation() {
+            let progress = 5;
+            const fill = document.getElementById('progress-fill');
+            fill.style.width = '5%';
+
+            document.getElementById('progress-icon').innerText = '⏳';
+            document.getElementById('progress-title').innerText = 'Preparing Your Drink...';
+            document.getElementById('progress-desc').innerText = 'Your order is being processed by the Raspberry Pi...';
+
+            clearInterval(progressInterval);
+            progressInterval = setInterval(() => {
+                if (progress < 85) {
+                    progress += Math.floor(Math.random() * 8) + 3;
+                    fill.style.width = `${progress}%`;
+                }
+            }, 300);
+        }
+
+        function completeProgressBar(data) {
+            clearInterval(progressInterval);
+            const fill = document.getElementById('progress-fill');
+            fill.style.width = '100%';
+
+            if (data.status === 'success') {
+                document.getElementById('progress-icon').innerText = '🧋';
+                document.getElementById('progress-title').innerText = 'Drink Ready!';
+                document.getElementById('progress-desc').innerText = data.output;
+
+                // Release flying seals explosion
+                releaseTheSeals();
+
+                // Auto return to menu screen after 4 seconds
+                setTimeout(showMenuView, 4000);
+            } else {
+                document.getElementById('progress-icon').innerText = '⚠️';
+                document.getElementById('progress-title').innerText = 'Dispense Failed';
+                document.getElementById('progress-desc').innerText = data.output;
+                document.getElementById('reset-btn').classList.remove('hidden');
+            }
+        }
+
+        function showMenuView() {
+            clearInterval(progressInterval);
+            selectedDrink = null;
+            selectedSugar = null;
+            document.querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
+            updateConfirmButton();
+
+            document.getElementById('progress-view').classList.add('hidden');
+            document.getElementById('menu-view').classList.remove('hidden');
+        }
+
+        function releaseTheSeals() {
+            const sealCount = 35;
+            for (let i = 0; i < sealCount; i++) {
+                const seal = document.createElement('div');
+                seal.innerText = '🦭';
+                seal.className = 'seal-particle';
+
+                const startX = Math.random() * window.innerWidth;
+                const startY = window.innerHeight + 30;
+
+                const targetX = (Math.random() - 0.5) * window.innerWidth * 1.6;
+                const targetY = -(window.innerHeight + Math.random() * 400);
+                const rotation = (Math.random() - 0.5) * 1080;
+                const size = 1.8 + Math.random() * 2.2;
+
+                seal.style.left = `${startX}px`;
+                seal.style.top = `${startY}px`;
+                seal.style.fontSize = `${size}rem`;
+                seal.style.setProperty('--tx', `${targetX}px`);
+                seal.style.setProperty('--ty', `${targetY}px`);
+                seal.style.setProperty('--rot', `${rotation}deg`);
+                seal.style.animationDuration = `${1.8 + Math.random() * 1.2}s`;
+                seal.style.animationDelay = `${Math.random() * 0.35}s`;
+
+                document.body.appendChild(seal);
+
+                setTimeout(() => { seal.remove(); }, 3500);
+            }
+        }
+    </script>
+</body>
+</html>
