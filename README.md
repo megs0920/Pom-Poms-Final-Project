@@ -1,4 +1,6 @@
 # Pom-Poms-Final-Project
-SI Lab final project files for boba tea shop.
+Silly Seal Saloon: Global Warming Shop. 
 
-Gemini was used in distance_sensor.py and servo motor.py. 
+1. Download main3.py, nau7802.py, and 
+
+Gemini was used in all files. 
